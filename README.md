@@ -166,12 +166,13 @@ This project is suitable for **academic evaluation, portfolio showcasing, and re
 ## 👨‍💻 Author
 
 **Subhradeep Maji**
+Subhamraj
+Shubhang
+Vinay virat
+Twinkle
 B.Tech – CSIT
 ITER, SOA University
 
----
-
-If you want, I can also:
 
 * ✨ Customize this README exactly to **match your ZIP project**
 * 🧪 Add **screenshots section**
