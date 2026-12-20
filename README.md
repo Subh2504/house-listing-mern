@@ -1,181 +1,476 @@
+<div align="center">
+
+HouseConnect
+
+Discover properties. Find your next home.
+
+A full-stack property discovery platform built with the MERN stack, featuring searchable listings, pagination and account authentication.
 
 
-# 🏠 HouseConnect – House Listing Web Application
 
-HouseConnect is a full-stack web application that allows users to **browse, add, update, and manage house/property listings**.
-It is built using the **MERN stack (MongoDB, Express.js, React, Node.js)** and focuses on providing a smooth user experience with a modern UI and secure backend.
 
----
 
-## 📌 Features
 
-* 🔍 Search houses by location, price, and category
-* 🏘️ View detailed property information
-* ➕ Add new house listings
-* ✏️ Update existing listings
-* ❌ Delete listings
-* 👤 User authentication (Login / Register)
-* 📦 RESTful API integration
-* 📱 Responsive UI
 
----
 
-## 🛠️ Tech Stack
 
-### Frontend
 
-* React.js
-* React Router
-* Redux (State Management)
-* SCSS / CSS
-* Axios / Fetch API
+Overview · Features · Architecture · Local setup · API reference · Team
 
-### Backend
+</div>
 
-* Node.js
-* Express.js
-* MongoDB
-* Mongoose
+Overview
 
-### Tools & Utilities
+HouseConnect is an academic full-stack real estate application developed by students of B.Tech CSIT at ITER, SOA University. It provides a foundation for discovering residential properties available to buy or rent and demonstrates the integration of a React client, REST API and MongoDB database.
 
-* npm
-* Postman (API testing)
-* Git & GitHub
+Deployment: house-listing-mern.vercel.app is the frontend URL published in this repository. The backend hosting address and live end-to-end availability are not independently verified.
 
----
+Features
 
-## 📂 Project Structure
+Capability
 
-```bash
-HouseConnect/
-│
-├── client/                 # Frontend (React)
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── redux/
-│   │   ├── styles/
-│   │   └── App.js
-│   └── package.json
-│
-├── server/                 # Backend (Node + Express)
-│   ├── models/
-│   ├── routes/
-│   ├── controllers/
-│   ├── config/
-│   └── index.js
-│
-├── .env
+Implementation
+
+Property discovery
+
+Browse property cards with responsive grids, loading and empty states.
+
+Search and filters
+
+Backend filtering by city, BHK, buy/rent purpose and minimum/maximum price.
+
+Pagination
+
+Server-side pagination, with six results per page by default.
+
+Account registration and login
+
+Password hashing with bcryptjs; JWT-based login with one-day token expiry.
+
+Protected page
+
+The /add-property route is wrapped in a protected-route component.
+
+Listing creation
+
+Authenticated POST endpoint exists; the frontend form is currently a UI scaffold.
+
+The current version does not implement property update/delete endpoints, a dedicated property detail route, booking or payment flows.
+
+Technology stack
+
+Layer
+
+Technologies
+
+Client
+
+React 19, React Router 7, Vite 7
+
+Styling
+
+Tailwind CSS 3, CSS, PostCSS
+
+HTTP
+
+Axios (listing queries), Fetch API (authentication)
+
+Server
+
+Node.js, Express 5, CommonJS
+
+Data
+
+MongoDB, Mongoose 9
+
+Authentication
+
+JSON Web Tokens, bcryptjs
+
+Configuration
+
+dotenv, CORS, Vite environment variables
+
+Tooling
+
+npm, ESLint, Git, GitHub
+
+Frontend hosting
+
+Vercel
+
+Architecture
+
+The client handles navigation and local component state. Express mounts authentication and property routers; controllers perform application logic and use Mongoose models to access MongoDB. JWT middleware checks the authorization header before listing creation.
+
+flowchart LR
+    A["Browser<br/>React + Vite"] -->|"HTTP / JSON"| B["Express API"]
+    B --> C["Auth routes<br/>register / login"]
+    B --> D["Property routes<br/>list / create"]
+    C --> E["Auth controller<br/>bcrypt + JWT"]
+    D -->|"GET"| F["Property controller"]
+    D -->|"POST"| G["JWT middleware"]
+    G --> F
+    E --> H["Mongoose User model"]
+    F --> I["Mongoose Property model"]
+    H --> J[("MongoDB")]
+    I --> J
+
+Data model
+
+Model
+
+Fields
+
+User
+
+name, unique email, hashed password, timestamps
+
+Property
+
+title, city, price, bhk, purpose (Buy/Rent), image URL, optional createdBy reference, timestamps
+
+Repository structure
+
+The source lives in a nested directory within the Git repository.
+
+house-listing-mern/                 # Repository root
 ├── README.md
-└── package.json
-```
+└── house-listing-mern/             # Application root
+    ├── backend/
+    │   ├── config/
+    │   ├── controllers/
+    │   │   ├── authController.js
+    │   │   └── propertyController.js
+    │   ├── middleware/
+    │   │   └── authMiddleware.js
+    │   ├── models/
+    │   │   ├── Property.js
+    │   │   └── User.js
+    │   ├── routes/
+    │   │   ├── authRoutes.js
+    │   │   └── propertyRoutes.js
+    │   ├── package.json
+    │   ├── package-lock.json
+    │   └── server.js
+    └── frontend/
+        ├── public/
+        ├── src/
+        │   ├── api/
+        │   │   ├── auth.js
+        │   │   └── propertyApi.js
+        │   ├── assets/
+        │   ├── components/
+        │   ├── data/
+        │   ├── pages/
+        │   │   ├── Home.jsx
+        │   │   ├── Listings.jsx
+        │   │   ├── Login.jsx
+        │   │   ├── Register.jsx
+        │   │   └── AddProperty.jsx
+        │   ├── App.jsx
+        │   ├── main.jsx
+        │   └── index.css
+        ├── package.json
+        ├── package-lock.json
+        ├── vite.config.js
+        ├── tailwind.config.js
+        ├── postcss.config.js
+        └── vercel.json
 
----
+Generated dependencies and local environment files are intentionally omitted from this source map.
 
-## ⚙️ Setup & Installation
+Local setup
 
-### 1️⃣ Clone the Repository
+Prerequisites
 
-```bash
-git clone https://github.com/your-username/HouseConnect.git
-cd HouseConnect
-```
+Git
 
----
+Node.js 22.12+ (recommended for the current Vite and Mongoose dependencies)
 
-### 2️⃣ Backend Setup
+npm
 
-```bash
-cd server
-npm install
-```
+A running MongoDB instance or MongoDB Atlas connection URI
 
-Create a `.env` file inside the `server` folder:
+1. Clone the repository
 
-```env
+git clone https://github.com/Subh2504/house-listing-mern.git
+cd house-listing-mern/house-listing-mern
+
+2. Configure and start the backend
+
+From the application root:
+
+cd backend
+npm ci
+
+Create a local file named .env inside backend/:
+
 MONGO_URI=mongodb://127.0.0.1:27017/houseconnect
-PORT=3001
-```
+PORT=5000
+JWT_SECRET=replace_with_a_long_random_secret
 
-Start the backend server:
+Generate a random JWT secret using Node's built-in crypto module and paste the output into the local environment file:
 
-```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+
+For Atlas, replace the local MongoDB URI with your own database connection string. Never publish a real database URI or JWT secret.
+
+Start the server:
+
 npm start
-```
 
----
+Confirm the console reports a MongoDB connection and that the server is listening on port 5000. Keep this terminal open.
 
-### 3️⃣ Frontend Setup
+3. Configure the frontend
 
-```bash
-cd client
-npm install
+In a second terminal, navigate to the cloned repository's application root, then:
+
+cd frontend
+npm ci
+
+Replace the contents of the local frontend .env with:
+
+VITE_API_URL=http://localhost:5000/api
+
+[!IMPORTANT]
+The current frontend has an API URL mismatch. The authentication helper appends /register and /login directly to VITE_API_URL, whereas the property helper requests that variable itself. Meanwhile, the backend mounts auth at /api/auth and properties at /api/properties. A single variable cannot satisfy both helpers as currently written.
+
+To run both features locally, make these two small adjustments in your local clone (not in the remote repository):
+
+In frontend/src/api/auth.js, replace the API URL declaration with:
+
+const API_URL = `${import.meta.env.VITE_API_URL}/auth`;
+
+In frontend/src/api/propertyApi.js, replace the API declaration with:
+
+const API = `${import.meta.env.VITE_API_URL}/properties`;
+
+These changes keep the API base consistent. If you only want to test browsing without changing source files, set VITE_API_URL=http://localhost:5000/api/properties instead; authentication will not work with that configuration.
+
+4. Run the client
+
+npm run dev
+
+Open the URL printed by Vite, typically http://localhost:5173.
+
+If the database is empty, the listings page will show its empty state. Create a test property through the API after registering and logging in, as the frontend listing form is not yet wired to the backend.
+
+Available commands
+
+Directory
+
+Command
+
+Purpose
+
+backend
+
 npm start
-```
 
-The frontend will run on:
+Start Express
 
-```
-http://localhost:3000
-```
+frontend
 
----
+npm run dev
 
-## 🔗 API Testing (Postman)
+Start Vite
 
-* Base URL: `http://localhost:3001`
-* Test endpoints such as:
+frontend
 
-  * `GET /houses`
-  * `POST /houses`
-  * `PUT /houses/:id`
-  * `DELETE /houses/:id`
+npm run build
 
-Postman is used to verify backend APIs independently before frontend integration.
+Generate a production build
 
----
+frontend
 
-## 🚀 Future Enhancements
+npm run preview
 
-* ❤️ Wishlist / Favorites feature
-* 🧾 Booking & payment integration
-* 🔔 Notifications for new listings
-* 🧑‍💼 Admin dashboard
+Preview the production build locally
 
-## ❓ Frequently Asked Questions
+frontend
 
-**Q: Why MERN stack?**
-A: MERN provides flexibility, scalability, and a single-language (JavaScript) development environment.
+npm run lint
 
-**Q: Is this project scalable?**
-A: Yes, it follows modular architecture and RESTful API principles.
+Run ESLint
 
-**Q: Can this be deployed?**
-A: Yes, it can be deployed using platforms like Render, Vercel, or AWS.
+The backend package's test script is a placeholder; an automated suite is not supplied by that script.
 
----
+API reference
 
-## 📌 Conclusion
+Local base URL: http://localhost:5000/api
 
-HouseConnect demonstrates practical implementation of **full-stack web development concepts**, including frontend design, backend API development, database integration, and state management.
-This project is suitable for **academic evaluation, portfolio showcasing, and real-world extension**.
+Method
 
----
+Endpoint
 
-## 👨‍💻 Author
+Access
 
-**Subhradeep Maji**
+Description
+
+POST
+
+/auth/register
+
+Public
+
+Create an account with name, email and password.
+
+POST
+
+/auth/login
+
+Public
+
+Validate credentials and return a JWT and user object.
+
+GET
+
+/properties
+
+Public
+
+Return a paginated collection of matching properties.
+
+POST
+
+/properties
+
+Bearer JWT
+
+Create a property record.
+
+Listing filters
+
+Query parameter
+
+Meaning
+
+city
+
+Case-insensitive city match
+
+bhk
+
+Number of bedrooms/hall/kitchen (BHK)
+
+purpose
+
+Buy or Rent
+
+minPrice, maxPrice
+
+Inclusive numeric price range
+
+page
+
+Page number; defaults to 1
+
+limit
+
+Page size; defaults to 6
+
+Example:
+
+GET /api/properties?city=Kolkata&bhk=2&purpose=Rent&page=1&limit=6
+
+Illustrative response shape (empty result):
+
+{
+  "data": [],
+  "pagination": {
+    "page": 1,
+    "pages": 0,
+    "total": 0
+  }
+}
+
+Test with Postman
+
+Send POST /api/auth/register with JSON containing name, email, and password.
+
+Send POST /api/auth/login with the same email and password.
+
+Copy the returned token into the Authorization tab (Bearer Token).
+
+Send POST /api/properties with the following sample JSON:
+
+{
+  "title": "Two-bedroom apartment",
+  "city": "Kolkata",
+  "price": 18000,
+  "bhk": 2,
+  "purpose": "Rent"
+}
+
+Send GET /api/properties to inspect the resulting record and pagination metadata.
+
+Use a development database and test credentials. The current property creation controller assigns user, while the model declares createdBy; ownership persistence needs to be aligned before relying on it for authorization.
+
+Deployment
+
+The repository advertises a Vercel frontend deployment, and the frontend includes a vercel.json file.
+
+For a new deployment:
+
+Host the Express backend on a Node.js-compatible hosting service and configure MONGO_URI and JWT_SECRET securely.
+
+Configure Vercel with the root directory house-listing-mern/frontend, the Vite framework, npm run build as build command and dist as output directory.
+
+Apply the shared API-base correction described in local setup and set VITE_API_URL to the deployed backend URL ending in /api.
+
+Rebuild the client and verify registration, login, listing filters and authenticated API creation against the deployed backend.
+
+These are deployment instructions, not a claim that all features are currently working on the published site.
+
+Development roadmap
+
+Align frontend API URL handling for auth and listings.
+
+Connect the protected add-property form to the creation API.
+
+Align the property ownership field and enforce ownership checks.
+
+Add listing details, editing and deletion.
+
+Add saved properties and wishlists.
+
+Explore booking, payments, notifications and administrative tools.
+
+Introduce automated API and UI tests.
+
+Remove tracked node_modules, ignore local environment files and audit Git history for previously committed secrets.
+
+Project team
+
+Developed as a collaborative B.Tech CSIT project at ITER, SOA University.
+
+The following credits are preserved from the existing project README:
+
+Subhradeep Maji
+
 Subhamraj
+
 Shubhang
-Vinay virat
+
+Vinay
+
+virat
+
 Twinkle
-B.Tech – CSIT
-ITER, SOA University
 
+GitHub contributor history reflects recorded repository commits and is distinct from the academic team credits above.
 
-* ✨ Customize this README exactly to **match your ZIP project**
-* 🧪 Add **screenshots section**
-* 🎓 Rewrite it in **exam-oriented academic language**
+Contributing
 
-Just tell me 👍
+To propose a change, open an issue or create a branch in your fork and submit a pull request describing the change and its validation. Avoid including dependencies, build output, environment files or credentials in commits.
+
+No repository-level license file was visible in the reviewed root directory. The backend npm manifest alone is not sufficient to establish licensing for the entire project; confirm reuse permissions with the project team.
+
+<div align="center">
+
+HouseConnect · Built with MERN at ITER, SOA University
+
+Explore the project · Visit the published demo
+
+</div>
