@@ -1,9 +1,6 @@
 <div align="center">
 
-# HouseConnect
-
-**Discover properties. Find your next home.**
-
+<img src="./HouseConnect%20modern%20home%20at%20twilight.png" alt="HouseConnect Banner" width="100%" />
 A full-stack property discovery platform built with the MERN stack, featuring searchable listings, pagination and account authentication.
 
 [![Live demo](https://img.shields.io/badge/Live%20demo-HouseConnect-0F766E?style=for-the-badge&logo=vercel&logoColor=white)](https://house-listing-mern.vercel.app/)
