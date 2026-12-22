@@ -1,19 +1,29 @@
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = `${import.meta.env.VITE_API_URL}/auth`;
 
-export const registerUser = async (data) => {
-  const res = await fetch(`${API_URL}/register`, {
+const authRequest = async (endpoint, data) => {
+  const response = await fetch(`${API_URL}/${endpoint}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(data),
   });
-  return res.json();
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Authentication failed");
+  }
+
+  return result;
 };
 
+// REGISTER USER
+export const registerUser = async (data) => {
+  return authRequest("register", data);
+};
+
+// LOGIN USER
 export const loginUser = async (data) => {
-  const res = await fetch(`${API_URL}/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  return res.json();
+  return authRequest("login", data);
 };

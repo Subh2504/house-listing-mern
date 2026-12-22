@@ -1,13 +1,32 @@
-const mongoose = require("mongoose");
+const { Pool } = require("pg");
+const fs = require("fs");
+const path = require("path");
 
-const connectDB = async () => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB Connected");
-  } catch (error) {
-    console.error("MongoDB connection failed:", error.message);
-    process.exit(1);
-  }
-};
+require("dotenv").config({
+  path: path.join(__dirname, "../.env"),
+});
 
-module.exports = connectDB;
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL is missing");
+}
+
+const url = new URL(process.env.DATABASE_URL);
+url.searchParams.delete("sslmode");
+
+const pool = new Pool({
+  connectionString: url.toString(),
+
+  ssl: {
+    ca: fs.readFileSync(
+      path.join(__dirname, "supabase-ca.cer"),
+      "utf8"
+    ),
+    rejectUnauthorized: true,
+  },
+
+  max: 5,
+  connectionTimeoutMillis: 10000,
+  idleTimeoutMillis: 30000,
+});
+
+module.exports = pool;

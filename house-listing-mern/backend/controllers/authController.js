@@ -1,69 +1,162 @@
-const User = require("../models/User");
+const pool = require("../config/db");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 
 // REGISTER
 exports.register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body || {};
 
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: "User already exists" });
+    // Validate user input
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      typeof email !== "string" ||
+      typeof password !== "string"
+    ) {
+      return res.status(400).json({
+        message: "All fields are required",
+      });
     }
 
-    const salt = await bcrypt.genSalt(10);
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Validate email
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({
+        message: "Invalid email address",
+      });
+    }
+
+    // Validate password
+    if (
+      Array.from(password).length < 15 ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      return res.status(400).json({
+        message: "Password must contain at least 15 characters and fit within 72 bytes",
+      });
+    }
+
+    // Check whether user already exists
+    const existingUser = await pool.query(
+      `SELECT id
+       FROM houseconnect.users
+       WHERE email = $1`,
+      [normalizedEmail]
+    );
+
+    if (existingUser.rows.length > 0) {
+      return res.status(400).json({
+        message: "User already exists",
+      });
+    }
+
+    // Hash password
+    const salt = await bcrypt.genSalt(12);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    const user = await User.create({
-      name,
-      email,
-      password: hashedPassword,
-    });
+    // Create new user
+    const result = await pool.query(
+      `INSERT INTO houseconnect.users
+       (name, email, password_hash)
+       VALUES ($1, $2, $3)
+       RETURNING id, name, email`,
+      [name.trim(), normalizedEmail, hashedPassword]
+    );
 
     res.status(201).json({
       message: "User registered successfully",
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-      },
+      user: result.rows[0],
     });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    if (error.code === "23505") {
+      return res.status(400).json({
+        message: "User already exists",
+      });
+    }
+
+    console.error("Registration error:", error.code || error.name);
+
+    res.status(500).json({
+      message: "Registration failed",
+    });
   }
 };
+
 
 // LOGIN
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    const user = await User.findOne({ email });
+    if (
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof password !== "string" ||
+      !password ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      return res.status(400).json({
+        message: "Invalid credentials",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Find registered user
+    const result = await pool.query(
+      `SELECT id, name, email, password_hash
+       FROM houseconnect.users
+       WHERE email = $1`,
+      [normalizedEmail]
+    );
+
+    const user = result.rows[0];
+
     if (!user) {
-      return res.status(400).json({ message: "Invalid credentials" });
+      return res.status(400).json({
+        message: "Invalid credentials",
+      });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    // Verify password
+    const isMatch = await bcrypt.compare(
+      password,
+      user.password_hash
+    );
+
     if (!isMatch) {
-      return res.status(400).json({ message: "Invalid credentials" });
+      return res.status(400).json({
+        message: "Invalid credentials",
+      });
     }
 
+    // Generate JWT token
     const token = jwt.sign(
-      { id: user._id },
+      { id: user.id },
       process.env.JWT_SECRET,
-      { expiresIn: "1d" }
+      {
+        algorithm: "HS256",
+        expiresIn: "1d",
+      }
     );
 
     res.json({
       token,
       user: {
-        id: user._id,
+        id: user.id,
         name: user.name,
         email: user.email,
       },
     });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+
+  } catch (error) {
+    console.error("Login error:", error.code || error.name);
+
+    res.status(500).json({
+      message: "Login failed",
+    });
   }
 };
