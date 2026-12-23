@@ -405,3 +405,46 @@ exports.updateProperty = async (req, res) => {
     });
   }
 };
+
+// GET /api/properties/stats
+exports.getPropertyStats = async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT
+        COUNT(*) AS total_properties,
+
+        COUNT(
+          DISTINCT NULLIF(LOWER(TRIM(city)), '')
+        ) AS total_cities,
+
+        COUNT(*) FILTER (
+          WHERE purpose = 'Buy'
+        ) AS properties_for_sale,
+
+        COUNT(*) FILTER (
+          WHERE purpose = 'Rent'
+        ) AS properties_for_rent
+
+      FROM houseconnect.properties
+    `);
+
+    const stats = result.rows[0];
+
+    res.status(200).json({
+      totalProperties: Number(stats.total_properties),
+      totalCities: Number(stats.total_cities),
+      propertiesForSale: Number(stats.properties_for_sale),
+      propertiesForRent: Number(stats.properties_for_rent),
+    });
+
+  } catch (error) {
+    console.error(
+      "Property statistics error:",
+      error.message
+    );
+
+    res.status(500).json({
+      message: "Failed to fetch property statistics",
+    });
+  }
+};
